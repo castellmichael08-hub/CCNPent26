@@ -1,0 +1,187 @@
+1. 10.180.49.221 / 9  >>>>> 255.128.0.0     10.128.0.0
+2. 172.16.45.12 /20
+3. 192.168.112.130
+
+
+
+EIGRP
+
+@C1
+conf t
+ip routing
+router eigrp 100
+network 10.2.1.0 0.0.0.255
+network 10.2.2.0 0.0.0.255
+network 192.168.1.128 0.0.0.31
+network 10.1.4.4 0.0.0.3
+end
+
+OSPF
+
+@C1
+conf t
+ip routing
+router ospf 1
+network 10.2.1.0 0.0.0.255 area 0
+network 10.2.2.0 0.0.0.255 area 0
+network 192.168.1.128 0.0.0.31 area 0
+network 10.1.4.4 0.0.0.3 area 0
+end
+
+BGP
+
+@C1
+conf t
+ip routing
+router bgp 65000
+bgp log-neighbor-changes
+neighbor 10.1.4.5 remote-as 4
+address-family ipv4 10.1.4.5 activate
+network 10.2.1.0 mask 255.255.255.0
+network 10.2.2.0 mask 255.255.255.0
+network 192.168.1.128 mask 255.255.255.224
+network 10.1.4.4 mask 255.255.255.252
+end
+
+
+
+
+
+conf t
+vlan 10
+no remote-span
+no monitor session 1
+end
+
+
+
+
+###EIGRP CALCULATIONS
+step1:
+BW
+Min BW:10000
+Total Delay:1000+10=1010usec
+
+
+
+R4
+sh int e1/0 | s BW
+
+
+c1 
+sh int VLAN10 | s BW
+
+
+BW/throughput
+
+=10^7 / 10 000
+=10 000 000 / 10 000
+=1 000
+
+
+
+
+DELAY/Latency
+=1010 / 10
+=101
+
+
+COMPOSITE METRIC
+
+=(1000+101)*256
+=1101 *256
+=281856
+
+
+
+
+
+++++++++++++++++
+
+
+
+conf t
+ router ospf 1
+  router-id 3.3.3.3
+  network 3.3.3.3 0.0.0.0 area 0
+  network 10.1.1.8 0.0.0.3 area 34
+  network 10.1.1.4 0.0.0.3 area 0
+  network 10.1.2.4 0.0.0.3 area 0
+  network 10.1.2.8 0.0.0.3 area 352
+  end
+
+
+
+R5
+conf t
+ router ospf 1
+  router-id 5.5.5.5
+  network 5.5.5.5 0.0.0.0 area 352
+  network 10.1.2.8 0.0.0.3 area 352
+network 10.1.2.12 0.0.0.3 area 352
+  end
+
+
+R6
+conf t
+router ospf 1
+  router-id 6.6.6.6
+network 6.6.6.6 0.0.0.0 area 26
+  network 6.6.6.
+network 10.1.3.4 0.0.0.3 area 26
+end
+
+
+
+sh ip ospf int e1/2
+
+
+
+
+conf t
+ router eigrp CCNPLEVEL
+  address-family ipv4 unicast autonomous-system 100
+   topology base
+    redistribute ospf 1 metric 10000 100 255 1 1500
+	exit
+   exit
+  exit
+ router ospf 1
+  redistribute eigrp 100 subnets
+    end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

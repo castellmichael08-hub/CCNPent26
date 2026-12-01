@@ -1,0 +1,46 @@
+
+
+###NAME EIGRP / multiaddress family eigrp
+
+~~~
+!@R4
+conf t
+ router eigrp CCNPLEVEL
+  address-family ipv4 unicast autonomous-system 100
+  network 10.1.4.8 0.0.0.3
+  network 10.1.4.4 0.0.0.3
+  topology base
+   no auto-summary
+   eigrp router-id 10.1.4.9
+   end
+~~~
+
+~~~
+!@C1
+config t
+ router eigrp CCNPLEVEL
+address-family ipv4 unicast autonomous-system 100
+   network 10.1.4.4 0.0.0.3
+  network 10.2.1.0 0.0.0.255
+  network 10.2.2.0 0.0.0.255
+  network 192.168.1.128 0.0.0.31
+topology base
+ no auto-summary
+  eigrp router-id 192.168.1.129
+  end
+~~~
+
+~~~
+!@C2
+conf t
+ router eigrp CCNPLEVEL
+address-family ipv4 unicast autonomous-system 100
+    network 10.1.4.8 0.0.0.3
+  network 10.2.1.0 0.0.0.255
+  network 10.2.2.0 0.0.0.255
+  network 192.168.1.128 0.0.0.31
+topology base
+no auto-summary
+  eigrp router-id 192.168.1.130
+  end
+~~~

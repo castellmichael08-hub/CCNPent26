@@ -1,0 +1,126 @@
+config t
+ router bgp 25
+ bgp log-neighbor-changes
+ neighbor 25.2.5.5 remote-as 25
+ neighbor 32.3.2.3 remote-as 34
+ neighbor 24.2.4.4  remote-as 34
+ neighbor 207.7.7.1 remote-as 1
+ address-family ipv4
+  network 25.2.5.0 mask 255.255.255.0
+  network 32.3.2.0 mask 255.255.255.0
+  network 207.7.7.0 mask 255.255.255.0
+  network 24.2.4.0 mask 255.255.255.0
+  network 22.22.22.22 mask 255.255.255.255
+  end
+
+
+
+
+########BGP ATTRIBUTES
+##WEIGHT
+
+R1
+conf t
+access-list 51 permit host 51.51.51.51
+access-list 53 permit host 53.53.53.53
+!
+route-map ISPfor51 permit 10
+match ip address 51
+set weight 51
+route-map ISPfor51 permit 20
+!
+route-map ISPfor53 permit 10
+match ip address 53
+set weight 53
+route-map ISPfor53 permit 20
+!
+router bgp 1
+neighbor 209.9.9.3 route-map ISPfor53 in
+neighbor 208.8.8.4 route-map ISPfor51 in
+end
+
+clear ip bgp * soft
+
+
+
+conf t
+router bgp 1
+no neighbor 209.9.9.3 route-map ISPfor53 in
+no neighbor 208.8.8.4 route-map ISPfor51 in
+end
+clear ip bgp * soft
+
+
+
+
+
+- If we want to go to 54.54.54.54 we use ISP1:CONVERGE(208.8.8.4)
+- If we want to go to 55.55.55.55 we use ISP3:GLOBE(209.9.9.3)
+
+
+
+conf t
+access-list 54 permit host 54.54.54.54
+access-list 55 permit host 55.55.55.55
+!
+route-map ISPfor54 permit 10
+match ip address 54
+set weight 54
+route-map ISPfor55 permit 20
+!
+route-map ISPfor55 permit 10
+match ip address 55
+set weight 55
+route-map ISPfor55 permit 20
+!
+router bgp 1
+neighbor 208.8.8.4 route-map ISPfor54 in
+neighbor 209.9.9.3 route-map ISPfor55 in
+end
+
+
+
+++++++++++
+
+
+
+
+R2
+conf t
+router ospf 1
+area 26 range 10.10.8.0 255.255.252.0
+
+
+
+end
+
+R2
+conf t
+router ospf 1
+area 26 range 10.10.32.0 255.255.252.0
+end
+
+
+
+conf t 
+router ospf 1
+no area 26 range 10.10.8.0 255.255.252.0
+no area 26 range 10.10.32.0 255.255.252.0
+end
+
+
+
+R2
+conf t
+ip prefix-list NOLOOP seq 10 deny 10.10.8.0/22 ge 24
+ip prefix-list NOLOOP seq 20 deny 10.10.32.0/22 ge 25
+ip prefix-list NOLOOP seq 30 permit 0.0.0.0/0 le 32
+!
+router ospf 1
+area 0 filter-list prefix-list NOLOOP in
+end
+
+
+
+
+
