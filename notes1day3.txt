@@ -1,0 +1,224 @@
+
+#####
+EXAM QUESTION/ANSWER
+R3
+conf t
+int e1/2
+ip ospf network point-to-point
+ip ospf hello-interval 15
+ip ospf dead-interval 60
+end
+
+#####
+
+sh ip ospf int e1/3
+
+
+sh run | s ospf
+
+
+
+
+R2
+conf t
+router ospf 1
+area 26 stub no-summary
+end
+
+
+
+R2
+conf t
+ipv6 unicast-routing
+int e0/2
+no shut
+ipv6 add fd00:3:0:33::1401/118
+
+
+
+R3
+conf t
+ipv6 unicast-routing
+int e0/2
+no shut
+ipv6 add fd00:3:0:33::17ff/118
+
+
+
+
+
+
+
+
+
+R2
+conf t
+ipv6 unicast-routing
+int e0/2
+no shut
+ipv6 add fd00:4:231:0:AA:0:4000:1/99
+
+
+
+R3
+conf t
+ipv6 unicast-routing
+int e0/2
+no shut
+ipv6 add 
+
+
+
+R3 R4
+conf t
+int tunnel34
+ospfv3 6 ipv6 area 34
+end
+
+
+
+conf IPV6to4 tunnel bet R6 and R4
+
+
+R6
+conf t
+ipv6 unicast-routing
+router ospfv3 6
+router-id 6.6.6.6
+int tunnel46
+no ip address
+ipv6 address fd00:46::1/126
+tunnel source lo6
+tunnel destination 4.4.4.4
+tunnel mode ipv6ip
+ospfv3 6 ipv6 area 34
+end
+
+R4
+conf t
+int tunnel46
+no ip address
+ipv6 address fd00:46::2/126
+tunnel so lo4
+tunnel destination 6.6.6.6
+tunnel mode ipv6ip
+ospfv3 6 ipv6 area 34
+end
+
+
+
+
+R1
+conf t
+ router ospfv3 6
+  address-family ipv6
+   default-information originate always
+!
+router bgp 1
+address-family ipv6 unicast
+redistribute ospf 6 match internal external 1 external 2 include-connected
+end
+
+
+
+conf t
+ router ospfv3 6
+  address-family ipv6 unicast
+   redistribute eigrp 100 metric 40000 include-connected
+ router eigrp hayupLAB
+  address-family ipv6 unicast autonomous-system 100
+   topology base
+   no redistribute ospf 6 metric 10000 100 255 1 1500  include-connected
+!
+router eigrp 10
+redistribute ospf 6 metric 1
+	end
+
+
+
+
+4 WAYS to deploy IPV6
+1. Manual
+2. EUI-64 (mac address)
+3. SLAAC
+4. DHCPv6
+
+
+*
+2. EUI-64 (mac address)
+fd00:11::/64 EUI-64
+
+P1
+conf t
+int e0/0
+no ipv6 add
+ipv6 add fd00:11::/64 eui-64
+end
+sh ipv6 int br
+
+
+
+
+C1
+conf t
+int vlan 10
+ipv6 add fd00:67::/64 EUI-64
+end
+sh ipv6 int br
+
+
+
+P2
+conf t
+int e1/0
+no ipv6 add
+ipv6 add autoconfig
+end
+sh ipv6 int br
+
+
+
+
+C2
+conf t
+ipv6 dhcp pool HRDEPT
+address prefix fd00:6::/64
+domain-name HRDEPT
+!
+int vlan 100
+ipv6 add fd00:6::66/64
+ipv6 dhcp server HRDEPT
+ipv6 nd managed-config-flag
+ipv6 nd other-config-flag
+end
+
+
+
+
+
+C1
+conf t
+int e1/0
+no shut
+switchport mode access
+switchport access vlan 100
+end
+
+
+
+
+S1
+conf t
+int e1/0
+no shut
+ipv6 enable
+ipv6 add dhcp
+end
+
+
+
+C2
+conf t
+
+
+
