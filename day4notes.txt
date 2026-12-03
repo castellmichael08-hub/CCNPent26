@@ -1,0 +1,70 @@
+
+UTM-JP
+
+conf t
+ hostname UTM-JP
+ enable secret pass
+ service password-encryption
+ no logging cons
+ no ip domain lookup
+ line vty 0 14
+  transport input all
+  password pass
+  login local
+  exec-timeout 0 0
+ int g1
+  ip add 208.8.8.12 255.255.255.0
+  no shut
+ int g2
+  ip add 192.168.102.12 255.255.255.0
+  no shut
+ int g3
+  ip add 10.21.21.213 255.255.255.224
+  no shut
+ !
+ username admin privilege 15 secret pass
+ ip http server
+ ip http secure-server
+ ip http authentication local
+ ip route 0.0.0.0 0.0.0.0 208.8.8.2
+ end
+wr
+!
+
+
+
+
+*****activate restconf
+
+conf t
+restconf
+end
+
+
+
+
+
+
+curl.exe -k -u admin:pass -H "Accept: application/yang-data+xml" https://192.168.102.11/restconf/data/ietf-interfaces:interfaces
+
+
+
+
+
+
+
+
+
+######RESTCONF
+Protocol: HTTPS
+Port: 443
+Encoding: JSON/XML
+Database: HTTP Methods
+
+
+
+######RESTCONF
+Protocol: SSH
+Port: 830
+Encoding: XML
+Database: RPC
